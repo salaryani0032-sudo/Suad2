@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حل المعادلات التفاضلية بالطرق العددية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&family=Noto+Kufi+Arabic:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a5490;
+            --primary-light: #2d6ba8;
+            --primary-dark: #0f3d6e;
+            --secondary: #e67e22;
+            --accent: #16a085;
+            --bg-main: #0a1628;
+            --bg-card: #132340;
+            --bg-input: #1e3456;
+            --text-primary: #e8f0f7;
+            --text-secondary: #a8c5e0;
+            --border: #2d4a6f;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --warning: #f39c12;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="light"] {
+            --primary: #1a5490;
+            --primary-light: #4a90d9;
+            --primary-dark: #0f3d6e;
+            --secondary: #e67e22;
+            --accent: #16a085;
+            --bg-main: #f5f7fa;
+            --bg-card: #ffffff;
+            --bg-input: #f8f9fb;
+            --text-primary: #2c3e50;
+            --text-secondary: #5a6c7d;
+            --border: #d4dce6;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --warning: #f39c12;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--bg-main) 0%, var(--bg-card) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="light"] body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(26, 84, 144, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(22, 160, 133, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        [data-theme="light"] body::before {
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(26, 84, 144, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(22, 160, 133, 0.03) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary));
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        h1 {
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #4da3ff, #16a085, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        .header-controls {
+            position: absolute;
+            top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        [dir="rtl"] .header-controls {
+            left: 20px;
+        }
+
+        [dir="ltr"] .header-controls {
+            right: 20px;
+        }
+
+        .control-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            padding: 8px 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 84, 144, 0.4);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px var(--shadow);
+            transition: all 0.3s ease;
+            animation: slideUp 0.6s ease-out both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 12px 48px rgba(26, 84, 144, 0.3);
+        }
+
+        [data-theme="light"] .card:hover {
+            box-shadow: 0 12px 48px rgba(26, 84, 144, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--accent), var(--primary));
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 84, 144, 0.2);
+            background: var(--bg-card);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .method-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .method-btn {
+            padding: 14px 20px;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .method-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 84, 144, 0.3);
+        }
+
+        .method-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary-light);
+            color: white;
+            box-shadow: 0 5px 20px rgba(26, 84, 144, 0.4);
+        }
+
+        .btn {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(26, 84, 144, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(26, 84, 144, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent), #138d75);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #d68910);
+        }
+
+        #plotArea {
+            background: var(--bg-input);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            min-height: 400px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-input);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 14px 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        tr:hover {
+            background: rgba(26, 84, 144, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-input);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .example-btn {
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            text-align: right;
+        }
+
+        .example-btn:hover {
+            border-color: var(--secondary);
+            background: var(--bg-card);
+            transform: translateX(-3px);
+        }
+
+        [dir="ltr"] .example-btn {
+            text-align: left;
+        }
+
+        [dir="ltr"] .example-btn:hover {
+            transform: translateX(3px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 40px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            animation: fadeIn 1s ease-out 0.8s both;
+        }
+
+        footer p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .author {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-top: 10px;
+            font-family: 'Amiri', serif;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--error);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #ff6b6b;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .toggle-view {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .checkbox-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: var(--bg-input);
+            border-radius: 25px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-wrapper:hover {
+            border-color: var(--accent);
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            header {
+                padding: 25px 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .method-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .header-controls {
+                position: static;
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+        }
+
+        [dir="rtl"] {
+            font-family: 'Cairo', 'Noto Kufi Arabic', sans-serif;
+        }
+
+        code {
+            font-family: 'IBM Plex Mono', monospace;
+            background: rgba(22, 160, 133, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent);
+        }
+
+        small {
+            display: block;
+            margin-top: 5px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-controls">
+                <button class="control-btn" onclick="toggleLanguage()" id="langBtn">
+                    <span>🌐</span>
+                    <span id="langText">English</span>
+                </button>
+                <button class="control-btn" onclick="toggleTheme()" id="themeBtn">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeText">فاتح</span>
+                </button>
+            </div>
+            <h1 id="mainTitle">حل المعادلات التفاضلية بالطرق العددية</h1>
+            <p class="subtitle" id="subtitle">Numerical Methods for Solving Ordinary Differential Equations</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Input Section -->
+            <div class="card">
+                <h2 class="card-title" id="inputTitle">📝 إدخال المعادلة</h2>
+                
+                <div class="form-group">
+                    <label id="equationLabel">المعادلة التفاضلية dy/dx = f(x,y)</label>
+                    <textarea id="equation" placeholder="مثال: -x^2 + 1  أو  x + y  أو  -2*x*y">-x^2 + 1</textarea>
+                    <small id="equationHelp">
+                        استخدم: +, -, *, /, ^, sin(), cos(), tan(), exp(), log(), sqrt(), abs()
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label id="exactLabel">الحل التحليلي y(x) = ... (اختياري)</label>
+                    <textarea id="exactSolution" placeholder="مثال: x - (x^3)/3 + 0.5"></textarea>
+                    <small id="exactHelp">
+                        إذا تركته فارغاً، سيتم عرض الحلول العددية فقط
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label id="initialLabel">الشروط الابتدائية</label>
+                    <div class="input-group">
+                        <div>
+                            <label style="font-size: 0.85rem;">x₀</label>
+                            <input type="number" id="x0" value="0" step="0.1">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85rem;">y₀</label>
+                            <input type="number" id="y0" value="0.5" step="0.1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label id="rangeLabel">نطاق الحل</label>
+                    <div class="input-group">
+                        <div>
+                            <label style="font-size: 0.85rem;">x<sub>n</sub></label>
+                            <input type="number" id="xn" value="2" step="0.1">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85rem;" id="stepLabel">حجم الخطوة h</label>
+                            <input type="number" id="h" value="0.2" step="0.01" min="0.001">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label id="examplesLabel">أمثلة جاهزة (من الكتاب)</label>
+                    <div class="examples">
+                        <button class="example-btn" onclick="loadExample(1)">
+                            مثال 1: y' = -x² + 1
+                        </button>
+                        <button class="example-btn" onclick="loadExample(2)">
+                            مثال 2: y' = -2xy
+                        </button>
+                        <button class="example-btn" onclick="loadExample(3)">
+                            مثال 3: y' = x + y
+                        </button>
+                        <button class="example-btn" onclick="loadExample(4)">
+                            مثال 4: y' = x² - y
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Method Selection -->
+            <div class="card">
+                <h2 class="card-title" id="methodTitle">⚙️ اختيار الطريقة العددية</h2>
+                
+                <div class="form-group">
+                    <label id="selectMethodLabel">اختر الطريقة (يمكن اختيار أكثر من طريقة للمقارنة)</label>
+                    <div class="method-selector">
+                        <button class="method-btn active" data-method="euler" onclick="toggleMethod(this)">
+                            <div>Euler's Method</div>
+                            <small style="opacity: 0.8;">طريقة أويلر</small>
+                        </button>
+                        <button class="method-btn" data-method="taylor2" onclick="toggleMethod(this)">
+                            <div>Taylor Order 2</div>
+                            <small style="opacity: 0.8;">تايلور رتبة 2</small>
+                        </button>
+                        <button class="method-btn" data-method="midpoint" onclick="toggleMethod(this)">
+                            <div>Midpoint (RK2)</div>
+                            <small style="opacity: 0.8;">النقطة الوسطى</small>
+                        </button>
+                        <button class="method-btn" data-method="rk4" onclick="toggleMethod(this)">
+                            <div>Runge-Kutta 4</div>
+                            <small style="opacity: 0.8;">رونج-كوتا رتبة 4</small>
+                        </button>
+                        <button class="method-btn" data-method="adams" onclick="toggleMethod(this)">
+                            <div>Adams-Bashforth</div>
+                            <small style="opacity: 0.8;">آدامز-باشفورث</small>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn" onclick="solve()" id="solveBtn">
+                        🚀 حل المعادلة
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearResults()" id="clearBtn">
+                        🔄 مسح النتائج
+                    </button>
+                    <button class="btn btn-warning" onclick="exportResults()" id="exportBtn" style="display: none;">
+                        📥 تصدير النتائج
+                    </button>
+                </div>
+
+                <div class="error-message" id="errorMsg"></div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="card" id="results" style="display: none;">
+            <h2 class="card-title" id="resultsTitle">📊 النتائج</h2>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div id="loadingText">جاري الحساب...</div>
+            </div>
+
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <div id="plotArea"></div>
+
+            <div class="toggle-view">
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="detailedView" onchange="updateTableView()">
+                    <span id="detailedViewLabel">عرض الخطوات التفصيلية</span>
+                </label>
+            </div>
+
+            <div class="table-container" id="tableContainer" style="display: none;">
+                <table id="resultsTable">
+                    <thead>
+                        <tr id="tableHeader"></tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p id="footerText">تم التطوير بواسطة</p>
+            <p class="author">سعاد سعيد</p>
+            <p style="margin-top: 10px; font-size: 0.85rem; color: var(--text-secondary);" id="footerNote">
+                جميع الطرق العددية مبنية على الفصل الخامس - Numerical Analysis (Burden & Faires)
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Language translations
+        const translations = {
+            ar: {
+                mainTitle: 'حل المعادلات التفاضلية بالطرق العددية',
+                subtitle: 'Numerical Methods for Solving Ordinary Differential Equations',
+                langText: 'English',
+                themeText: 'فاتح',
+                inputTitle: '📝 إدخال المعادلة',
+                equationLabel: 'المعادلة التفاضلية dy/dx = f(x,y)',
+                equationHelp: 'استخدم: +, -, *, /, ^, sin(), cos(), tan(), exp(), log(), sqrt(), abs()',
+                exactLabel: 'الحل التحليلي y(x) = ... (اختياري)',
+                exactHelp: 'إذا تركته فارغاً، سيتم عرض الحلول العددية فقط',
+                initialLabel: 'الشروط الابتدائية',
+                rangeLabel: 'نطاق الحل',
+                stepLabel: 'حجم الخطوة h',
+                examplesLabel: 'أمثلة جاهزة (من الكتاب)',
+                methodTitle: '⚙️ اختيار الطريقة العددية',
+                selectMethodLabel: 'اختر الطريقة (يمكن اختيار أكثر من طريقة للمقارنة)',
+                solveBtn: '🚀 حل المعادلة',
+                clearBtn: '🔄 مسح النتائج',
+                exportBtn: '📥 تصدير النتائج',
+                resultsTitle: '📊 النتائج',
+                loadingText: 'جاري الحساب...',
+                detailedViewLabel: 'عرض الخطوات التفصيلية',
+                footerText: 'تم التطوير بواسطة',
+                footerNote: 'جميع الطرق العددية مبنية على الفصل الخامس - Numerical Analysis (Burden & Faires)',
+                steps: 'عدد الخطوات',
+                finalValue: 'القيمة النهائية y(xₙ)',
+                method: 'الطريقة',
+                maxError: 'أكبر خطأ'
+            },
+            en: {
+                mainTitle: 'Numerical Differential Equations Solver',
+                subtitle: 'Based on Chapter 5: Initial-Value Problems for ODEs',
+                langText: 'العربية',
+                themeText: 'Light',
+                inputTitle: '📝 Equation Input',
+                equationLabel: 'Differential Equation dy/dx = f(x,y)',
+                equationHelp: 'Use: +, -, *, /, ^, sin(), cos(), tan(), exp(), log(), sqrt(), abs()',
+                exactLabel: 'Exact Solution y(x) = ... (Optional)',
+                exactHelp: 'Leave empty to show only numerical solutions',
+                initialLabel: 'Initial Conditions',
+                rangeLabel: 'Solution Range',
+                stepLabel: 'Step Size h',
+                examplesLabel: 'Ready Examples (from textbook)',
+                methodTitle: '⚙️ Numerical Method Selection',
+                selectMethodLabel: 'Select Method (Multiple methods can be selected for comparison)',
+                solveBtn: '🚀 Solve Equation',
+                clearBtn: '🔄 Clear Results',
+                exportBtn: '📥 Export Results',
+                resultsTitle: '📊 Results',
+                loadingText: 'Calculating...',
+                detailedViewLabel: 'Show Detailed Steps',
+                footerText: 'Developed by',
+                footerNote: 'All numerical methods based on Chapter 5 - Numerical Analysis (Burden & Faires)',
+                steps: 'Number of Steps',
+                finalValue: 'Final Value y(xₙ)',
+                method: 'Method',
+                maxError: 'Maximum Error'
+            }
+        };
+
+        let currentLang = 'ar';
+        let currentTheme = 'dark';
+        let selectedMethods = ['euler'];
+        let allResults = {};
+        let hasExactSolution = false;
+
+        // Toggle language
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            Object.keys(translations[currentLang]).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = translations[currentLang][key];
+                }
+            });
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            
+            if (currentTheme === 'light') {
+                themeIcon.textContent = '🌙';
+                themeText.textContent = currentLang === 'ar' ? 'داكن' : 'Dark';
+            } else {
+                themeIcon.textContent = '☀️';
+                themeText.textContent = currentLang === 'ar' ? 'فاتح' : 'Light';
+            }
+
+            // Redraw plot if exists
+            if (Object.keys(allResults).length > 0) {
+                displayResults(allResults);
+            }
+        }
+
+        // Toggle method selection
+        function toggleMethod(btn) {
+            const method = btn.dataset.method;
+            btn.classList.toggle('active');
+            
+            if (selectedMethods.includes(method)) {
+                selectedMethods = selectedMethods.filter(m => m !== method);
+            } else {
+                selectedMethods.push(method);
+            }
+        }
+
+        // Load example equations
+        function loadExample(num) {
+            const examples = {
+                1: { 
+                    eq: '-x^2 + 1', 
+                    exact: 'x - (x^3)/3 + 0.5',
+                    x0: 0, 
+                    y0: 0.5, 
+                    xn: 2, 
+                    h: 0.2 
+                },
+                2: { 
+                    eq: '-2*x*y', 
+                    exact: 'exp(-x^2)',
+                    x0: 0, 
+                    y0: 1, 
+                    xn: 1, 
+                    h: 0.1 
+                },
+                3: { 
+                    eq: 'x + y', 
+                    exact: '2*exp(x) - x - 1',
+                    x0: 0, 
+                    y0: 1, 
+                    xn: 2, 
+                    h: 0.1 
+                },
+                4: { 
+                    eq: 'x^2 - y', 
+                    exact: '',
+                    x0: 0, 
+                    y0: 0.5, 
+                    xn: 2, 
+                    h: 0.1 
+                }
+            };
+            
+            const ex = examples[num];
+            document.getElementById('equation').value = ex.eq;
+            document.getElementById('exactSolution').value = ex.exact;
+            document.getElementById('x0').value = ex.x0;
+            document.getElementById('y0').value = ex.y0;
+            document.getElementById('xn').value = ex.xn;
+            document.getElementById('h').value = ex.h;
+        }
+
+        // Parse equation
+        function parseEquation(eqStr, varX = 'x', varY = 'y') {
+            try {
+                // Replace ^ with pow
+                let processed = eqStr.replace(/\^/g, '^');
+                return math.compile(processed);
+            } catch (e) {
+                throw new Error(`خطأ في صيغة المعادلة: ${e.message}`);
+            }
+        }
+
+        // Calculate derivative for Taylor methods
+        function numericalDerivative(f, x, y, order = 1) {
+            const h = 0.00001;
+            
+            if (order === 1) {
+                // df/dx + df/dy * f
+                const fx = f.evaluate({x: x, y: y});
+                const df_dx = (f.evaluate({x: x + h, y: y}) - fx) / h;
+                const df_dy = (f.evaluate({x: x, y: y + h}) - fx) / h;
+                return df_dx + df_dy * fx;
+            } else if (order === 2) {
+                // Second derivative approximation
+                const f1 = numericalDerivative(f, x, y, 1);
+                const f1_plus = numericalDerivative(f, x + h, y, 1);
+                return (f1_plus - f1) / h;
+            }
+            return 0;
+        }
+
+        // CORRECTED NUMERICAL METHODS
+
+        // Euler's Method
+        function eulerMethod(f, x0, y0, xn, h) {
+            const results = [{x: x0, y: y0, f: f.evaluate({x: x0, y: y0})}];
+            let x = x0, y = y0;
+            
+            while (x < xn - h/2) {
+                const fx = f.evaluate({x: x, y: y});
+                y = y + h * fx;
+                x = x + h;
+                results.push({
+                    x: x, 
+                    y: y, 
+                    f: f.evaluate({x: x, y: y})
+                });
+            }
+            
+            return results;
+        }
+
+        // Taylor Order 2 Method - CORRECTED
+        function taylor2Method(f, x0, y0, xn, h) {
+            const results = [{x: x0, y: y0}];
+            let x = x0, y = y0;
+            
+            while (x < xn - h/2) {
+                const f1 = f.evaluate({x: x, y: y});
+                const f2 = numericalDerivative(f, x, y, 1);
+                
+                y = y + h * f1 + (h * h / 2) * f2;
+                x = x + h;
+                
+                results.push({
+                    x: x, 
+                    y: y,
+                    f: f1,
+                    f_prime: f2
+                });
+            }
+            
+            return results;
+        }
+
+        // Midpoint Method (RK2) - Modified Euler
+        function midpointMethod(f, x0, y0, xn, h) {
+            const results = [{x: x0, y: y0}];
+            let x = x0, y = y0;
+            
+            while (x < xn - h/2) {
+                const k1 = f.evaluate({x: x, y: y});
+                const k2 = f.evaluate({x: x + h/2, y: y + (h/2) * k1});
+                
+                y = y + h * k2;
+                x = x + h;
+                
+                results.push({
+                    x: x, 
+                    y: y,
+                    k1: k1,
+                    k2: k2
+                });
+            }
+            
+            return results;
+        }
+
+        // Runge-Kutta Order 4 - CORRECTED
+        function rk4Method(f, x0, y0, xn, h) {
+            const results = [{x: x0, y: y0}];
+            let x = x0, y = y0;
+            
+            while (x < xn - h/2) {
+                const k1 = f.evaluate({x: x, y: y});
+                const k2 = f.evaluate({x: x + h/2, y: y + (h/2) * k1});
+                const k3 = f.evaluate({x: x + h/2, y: y + (h/2) * k2});
+                const k4 = f.evaluate({x: x + h, y: y + h * k3});
+                
+                y = y + (h / 6) * (k1 + 2*k2 + 2*k3 + k4);
+                x = x + h;
+                
+                results.push({
+                    x: x, 
+                    y: y,
+                    k1: k1,
+                    k2: k2,
+                    k3: k3,
+                    k4: k4
+                });
+            }
+            
+            return results;
+        }
+
+        // Adams-Bashforth 4-step - CORRECTED
+        function adamsMethod(f, x0, y0, xn, h) {
+            const results = [];
+            let x = x0, y = y0;
+            const f_values = [];
+            
+            // Get first 4 points using RK4
+            const rk4Initial = rk4Method(f, x0, y0, x0 + 3*h + h/2, h);
+            
+            for (let i = 0; i < 4 && i < rk4Initial.length; i++) {
+                results.push({
+                    x: rk4Initial[i].x,
+                    y: rk4Initial[i].y,
+                    method: 'RK4 (starting)'
+                });
+                f_values.push(f.evaluate({x: rk4Initial[i].x, y: rk4Initial[i].y}));
+            }
+            
+            x = rk4Initial[3].x;
+            y = rk4Initial[3].y;
+            
+            // Adams-Bashforth 4-step formula
+            while (x < xn - h/2) {
+                const predictor = y + (h/24) * (
+                    55 * f_values[3] - 
+                    59 * f_values[2] + 
+                    37 * f_values[1] - 
+                    9 * f_values[0]
+                );
+                
+                x = x + h;
+                y = predictor;
+                
+                results.push({
+                    x: x,
+                    y: y,
+                    f0: f_values[0],
+                    f1: f_values[1],
+                    f2: f_values[2],
+                    f3: f_values[3],
+                    method: 'Adams-Bashforth'
+                });
+                
+                f_values.shift();
+                f_values.push(f.evaluate({x: x, y: y}));
+            }
+            
+            return results;
+        }
+
+        // Calculate exact solution values
+        function calculateExactSolution(exactFunc, xValues) {
+            return xValues.map(x => {
+                try {
+                    return exactFunc.evaluate({x: x});
+                } catch(e) {
+                    return null;
+                }
+            });
+        }
+
+        // Main solve function
+        function solve() {
+            if (selectedMethods.length === 0) {
+                showError(currentLang === 'ar' ? 'الرجاء اختيار طريقة واحدة على الأقل' : 'Please select at least one method');
+                return;
+            }
+
+            try {
+                const eqStr = document.getElementById('equation').value;
+                const exactStr = document.getElementById('exactSolution').value.trim();
+                const x0 = parseFloat(document.getElementById('x0').value);
+                const y0 = parseFloat(document.getElementById('y0').value);
+                const xn = parseFloat(document.getElementById('xn').value);
+                const h = parseFloat(document.getElementById('h').value);
+
+                if (isNaN(x0) || isNaN(y0) || isNaN(xn) || isNaN(h)) {
+                    throw new Error(currentLang === 'ar' ? 'الرجاء إدخال قيم صحيحة' : 'Please enter valid values');
+                }
+
+                if (h <= 0 || h > (xn - x0)) {
+                    throw new Error(currentLang === 'ar' ? 'حجم الخطوة غير صحيح' : 'Invalid step size');
+                }
+
+                const f = parseEquation(eqStr);
+                let exactFunc = null;
+                hasExactSolution = false;
+                
+                if (exactStr) {
+                    try {
+                        exactFunc = parseEquation(exactStr, 'x', 'y');
+                        hasExactSolution = true;
+                    } catch(e) {
+                        console.warn('Could not parse exact solution:', e);
+                    }
+                }
+                
+                // Show loading
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('loading').classList.add('active');
+                document.getElementById('statsGrid').innerHTML = '';
+                document.getElementById('plotArea').innerHTML = '';
+                document.getElementById('tableContainer').style.display = 'none';
+                document.getElementById('exportBtn').style.display = 'none';
+
+                setTimeout(() => {
+                    allResults = {};
+                    
+                    const methodNames = {
+                        euler: 'Euler',
+                        taylor2: 'Taylor-2',
+                        midpoint: 'Midpoint',
+                        rk4: 'RK-4',
+                        adams: 'Adams-Bashforth'
+                    };
+
+                    const methodFunctions = {
+                        euler: eulerMethod,
+                        taylor2: taylor2Method,
+                        midpoint: midpointMethod,
+                        rk4: rk4Method,
+                        adams: adamsMethod
+                    };
+
+                    selectedMethods.forEach(method => {
+                        try {
+                            allResults[method] = {
+                                name: methodNames[method],
+                                data: methodFunctions[method](f, x0, y0, xn, h)
+                            };
+                        } catch(e) {
+                            console.error(`Error in ${method}:`, e);
+                        }
+                    });
+
+                    // Add exact solution if provided
+                    if (hasExactSolution && exactFunc) {
+                        const xValues = allResults[selectedMethods[0]].data.map(d => d.x);
+                        allResults.exact = {
+                            name: 'Exact',
+                            data: xValues.map(x => ({
+                                x: x,
+                                y: exactFunc.evaluate({x: x})
+                            }))
+                        };
+                    }
+
+                    displayResults(allResults);
+                    document.getElementById('loading').classList.remove('active');
+                    document.getElementById('exportBtn').style.display = 'inline-block';
+                }, 100);
+
+            } catch (error) {
+                showError(error.message);
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+
+        function displayResults(methodsData) {
+            // Display statistics
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = '';
+
+            Object.keys(methodsData).forEach(method => {
+                if (method === 'exact') return;
+                
+                const data = methodsData[method].data;
+                const finalValue = data[data.length - 1].y;
+                
+                let errorInfo = '';
+                if (hasExactSolution && methodsData.exact) {
+                    const exactFinal = methodsData.exact.data[methodsData.exact.data.length - 1].y;
+                    const error = Math.abs(exactFinal - finalValue);
+                    errorInfo = `
+                        <div style="font-size: 0.75rem; color: ${error < 0.001 ? 'var(--success)' : 'var(--warning)'}; margin-top: 5px;">
+                            ${translations[currentLang].maxError}: ${error.toExponential(4)}
+                        </div>
+                    `;
+                }
+                
+                const statCard = document.createElement('div');
+                statCard.className = 'stat-card';
+                statCard.innerHTML = `
+                    <div class="stat-value">${finalValue.toFixed(7)}</div>
+                    <div class="stat-label">${methodsData[method].name}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 5px;">
+                        ${translations[currentLang].steps}: ${data.length - 1}
+                    </div>
+                    ${errorInfo}
+                `;
+                statsGrid.appendChild(statCard);
+            });
+
+            // Plot results
+            const traces = [];
+            const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c'];
+            let colorIndex = 0;
+
+            Object.keys(methodsData).forEach(method => {
+                if (method === 'exact') return;
+                
+                const data = methodsData[method].data;
+                traces.push({
+                    x: data.map(d => d.x),
+                    y: data.map(d => d.y),
+                    mode: 'lines+markers',
+                    name: methodsData[method].name,
+                    line: { width: 3, color: colors[colorIndex % colors.length] },
+                    marker: { size: 6 }
+                });
+                colorIndex++;
+            });
+
+            // Add exact solution trace if available
+            if (hasExactSolution && methodsData.exact) {
+                traces.push({
+                    x: methodsData.exact.data.map(d => d.x),
+                    y: methodsData.exact.data.map(d => d.y),
+                    mode: 'lines',
+                    name: 'Exact Solution',
+                    line: { width: 2, dash: 'dash', color: '#34495e' },
+                    marker: { size: 0 }
+                });
+            }
+
+            const isDark = currentTheme === 'dark';
+            const layout = {
+                title: {
+                    text: currentLang === 'ar' ? 'مقارنة الطرق العددية' : 'Numerical Methods Comparison',
+                    font: { size: 18, color: isDark ? '#e8f0f7' : '#2c3e50', family: 'Cairo' }
+                },
+                xaxis: {
+                    title: 'x',
+                    gridcolor: isDark ? '#2d4a6f' : '#d4dce6',
+                    color: isDark ? '#a8c5e0' : '#5a6c7d'
+                },
+                yaxis: {
+                    title: 'y',
+                    gridcolor: isDark ? '#2d4a6f' : '#d4dce6',
+                    color: isDark ? '#a8c5e0' : '#5a6c7d'
+                },
+                plot_bgcolor: isDark ? '#1e3456' : '#f8f9fb',
+                paper_bgcolor: isDark ? '#1e3456' : '#f8f9fb',
+                font: { color: isDark ? '#e8f0f7' : '#2c3e50', family: 'Cairo' },
+                legend: {
+                    x: 1,
+                    xanchor: 'right',
+                    y: 1,
+                    bgcolor: isDark ? 'rgba(19, 35, 64, 0.8)' : 'rgba(255, 255, 255, 0.9)',
+                    bordercolor: isDark ? '#2d4a6f' : '#d4dce6',
+                    borderwidth: 1
+                },
+                hovermode: 'x unified'
+            };
+
+            Plotly.newPlot('plotArea', traces, layout, {responsive: true});
+
+            // Display table
+            updateTableView();
+        }
+
+        function updateTableView() {
+            const detailedView = document.getElementById('detailedView').checked;
+            const firstMethod = selectedMethods[0];
+            
+            if (!allResults[firstMethod]) return;
+            
+            displayTable(allResults[firstMethod].data, firstMethod, detailedView);
+        }
+
+        function displayTable(data, method, detailed = false) {
+            const tableContainer = document.getElementById('tableContainer');
+            const tableHeader = document.getElementById('tableHeader');
+            const tableBody = document.getElementById('tableBody');
+
+            let headers = '<th>n</th><th>x<sub>n</sub></th><th>w<sub>n</sub></th>';
+            
+            if (detailed) {
+                if (method === 'euler') {
+                    headers += '<th>f(x,y)</th>';
+                } else if (method === 'taylor2') {
+                    headers += '<th>f(x,y)</th><th>f\'(x,y)</th>';
+                } else if (method === 'midpoint') {
+                    headers += '<th>k₁</th><th>k₂</th>';
+                } else if (method === 'rk4') {
+                    headers += '<th>k₁</th><th>k₂</th><th>k₃</th><th>k₄</th>';
+                } else if (method === 'adams') {
+                    headers += '<th>f<sub>i-3</sub></th><th>f<sub>i-2</sub></th><th>f<sub>i-1</sub></th><th>f<sub>i</sub></th>';
+                }
+            }
+            
+            if (hasExactSolution && allResults.exact) {
+                headers += '<th>y(x) Exact</th><th>|Error|</th>';
+            }
+
+            tableHeader.innerHTML = headers;
+            tableBody.innerHTML = '';
+
+            data.forEach((point, index) => {
+                let row = `<td>${index}</td><td>${point.x.toFixed(6)}</td><td>${point.y.toFixed(7)}</td>`;
+                
+                if (detailed) {
+                    if (method === 'euler' && point.f !== undefined) {
+                        row += `<td>${point.f.toFixed(7)}</td>`;
+                    } else if (method === 'taylor2' && point.f !== undefined) {
+                        row += `<td>${point.f.toFixed(7)}</td><td>${point.f_prime?.toFixed(7) || '-'}</td>`;
+                    } else if (method === 'midpoint' && point.k1 !== undefined) {
+                        row += `<td>${point.k1.toFixed(7)}</td><td>${point.k2.toFixed(7)}</td>`;
+                    } else if (method === 'rk4' && point.k1 !== undefined) {
+                        row += `<td>${point.k1.toFixed(7)}</td><td>${point.k2.toFixed(7)}</td>`;
+                        row += `<td>${point.k3.toFixed(7)}</td><td>${point.k4.toFixed(7)}</td>`;
+                    } else if (method === 'adams' && point.f0 !== undefined) {
+                        row += `<td>${point.f0?.toFixed(7) || '-'}</td><td>${point.f1?.toFixed(7) || '-'}</td>`;
+                        row += `<td>${point.f2?.toFixed(7) || '-'}</td><td>${point.f3?.toFixed(7) || '-'}</td>`;
+                    }
+                }
+                
+                if (hasExactSolution && allResults.exact && allResults.exact.data[index]) {
+                    const exactY = allResults.exact.data[index].y;
+                    const error = Math.abs(exactY - point.y);
+                    row += `<td>${exactY.toFixed(7)}</td><td>${error.toExponential(4)}</td>`;
+                }
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = row;
+                tableBody.appendChild(tr);
+            });
+
+            tableContainer.style.display = 'block';
+        }
+
+        function showError(message) {
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.textContent = message;
+            errorMsg.classList.add('show');
+            setTimeout(() => {
+                errorMsg.classList.remove('show');
+            }, 5000);
+        }
+
+        function clearResults() {
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('statsGrid').innerHTML = '';
+            document.getElementById('plotArea').innerHTML = '';
+            document.getElementById('tableContainer').style.display = 'none';
+            document.getElementById('exportBtn').style.display = 'none';
+            allResults = {};
+        }
+
+        function exportResults() {
+            if (!allResults || Object.keys(allResults).length === 0) return;
+            
+            // Create CSV content
+            let csv = 'Method,n,x,y';
+            if (hasExactSolution) csv += ',y_exact,error';
+            csv += '\n';
+            
+            Object.keys(allResults).forEach(method => {
+                if (method === 'exact') return;
+                const data = allResults[method].data;
+                data.forEach((point, index) => {
+                    let row = `${allResults[method].name},${index},${point.x.toFixed(6)},${point.y.toFixed(7)}`;
+                    if (hasExactSolution && allResults.exact) {
+                        const exactY = allResults.exact.data[index].y;
+                        const error = Math.abs(exactY - point.y);
+                        row += `,${exactY.toFixed(7)},${error.toExponential(4)}`;
+                    }
+                    csv += row + '\n';
+                });
+            });
+            
+            // Download CSV
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'numerical_methods_results.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            console.log('Differential Equations Solver - Corrected Version - Ready');
+        });
+    </script>
+</body>
+</html>
